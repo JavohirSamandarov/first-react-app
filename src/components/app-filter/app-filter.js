@@ -1,15 +1,23 @@
-import './app-filter.css'
+import { useContext } from 'react'
+import './app-filter.scss'
+import { Context } from '../../context'
 
-const AppFilter = ({ updateFilterHandler, filter }) => {
+const AppFilter = () => {
+    const { state, dispatch } = useContext(Context)
+
     return (
         <div className='btn-group'>
-            {btnArr.map((btn) => (
+            {btnsArr.map((btn) => (
                 <button
                     key={btn.name}
                     className={`btn ${
-                        filter === btn.name ? 'btn-dark' : 'btn-outline-dark'
+                        state.filter === btn.name
+                            ? 'btn-dark'
+                            : 'btn-outline-dark'
                     }`}
-                    onClick={() => updateFilterHandler(btn.name)}
+                    onClick={() =>
+                        dispatch({ type: 'ON_FILTER', payload: btn.name })
+                    }
                     type='button'
                 >
                     {btn.label}
@@ -19,7 +27,7 @@ const AppFilter = ({ updateFilterHandler, filter }) => {
     )
 }
 
-const btnArr = [
+const btnsArr = [
     { name: 'all', label: 'Barcha kinolar' },
     { name: 'popular', label: 'Mashhur kinolar' },
     { name: 'moreviewers', label: "Eng ko'p ko'rilgan kinolar" },

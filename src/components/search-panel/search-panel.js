@@ -1,28 +1,26 @@
-import { Component } from 'react'
-import './search-panel.css'
+import { useContext, useState } from 'react'
+import './search-panel.scss'
+import { Context } from '../../context'
 
-class SearchPanel extends Component {
-    constructor(props) {
-        super(props)
-        this.state = { term: '' }
+const SearchPanel = () => {
+    const [term, setTerm] = useState('')
+    const { state, dispatch } = useContext(Context)
+
+    const updateTermHandler = (e) => {
+        const newTerm = e.target.value.toLowerCase()
+        setTerm(newTerm)
+        dispatch({ type: 'ON_TERM', payload: term })
     }
 
-    updateTermHandler = (e) => {
-        this.setState({ term: e.target.value.toLowerCase() })
-        this.props.updateTermHandler(e.target.value.toLowerCase())
-    }
-
-    render() {
-        return (
-            <input
-                type='text'
-                className='form-control search-input'
-                placeholder='Kionlarni qidirish'
-                onChange={this.updateTermHandler}
-                value={this.state.term}
-            />
-        )
-    }
+    return (
+        <input
+            type='text'
+            className='form-control search-input'
+            placeholder='Kionlarni qidirish'
+            onChange={updateTermHandler}
+            value={term}
+        />
+    )
 }
 
 export default SearchPanel

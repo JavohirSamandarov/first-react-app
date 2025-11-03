@@ -1,143 +1,51 @@
-import './app.css'
+import './app.scss'
 import AppInfo from '../app-info/app-info'
 import SearchPanel from '../search-panel/search-panel'
 import AppFilter from '../app-filter/app-filter'
 import MovieList from '../movie-list/movie-list'
 import MoviesAddForm from '../movies-add-form/movies-add-form'
-import { Component } from 'react'
-import { v4 as uuidv4 } from 'uuid'
+import { useContext, useEffect, useState } from 'react'
+import { Context } from '../../context'
 
-class App extends Component {
-    constructor(props) {
-        super(props)
-        this.state = {
-            data: [
-                {
-                    name: 'Empire of Osman',
-                    viewers: 989,
+const App = () => {
+    const [isLoading, setIsLoading] = useState(false)
+
+    const { _, dispatch } = useContext(Context)
+
+    useEffect(() => {
+        setIsLoading(true)
+        fetch('https://jsonplaceholder.typicode.com/todos?_start=0&_limit=5')
+            .then((response) => response.json())
+            .then((json) => {
+                const newArr = json.map((item) => ({
+                    name: item.title,
+                    id: item.id,
+                    viewers: item.id * 10,
                     favourite: false,
                     like: false,
-                    id: 1,
-                },
-                {
-                    name: 'Ertugrul',
-                    viewers: 770,
-                    favourite: false,
-                    like: false,
-                    id: 2,
-                },
-                {
-                    name: 'Osman',
-                    viewers: 1091,
-                    favourite: false,
-                    like: false,
-                    id: 3,
-                },
-            ],
-            term: '',
-            filter: 'all',
-        }
-    }
-
-    onDelete = (id) => {
-        this.setState(({ data }) => {
-            // const index = data.findIndex((c) => c.id === id)
-            // data.slice(index, 1)        // Mutable - o'zgarmas
-
-            const newArr = data.filter((c) => c.id !== id)
-            return {
-                data: newArr,
-            }
-        })
-    }
-
-    addForm = (item) => {
-        const newItem = {
-            name: item.name,
-            viewers: item.viewers,
-            id: uuidv4(),
-            favourite: false,
-            like: false,
-        }
-        this.setState(({ data }) => {
-            const newArr = [...data, newItem]
-            return {
-                data: newArr,
-            }
-        })
-    }
-
-    onToggleProp = (id, prop) => {
-        this.setState(({ data }) => {
-            const newArr = data.map((item) => {
-                if (item.id === id) {
-                    return { ...item, [prop]: !item[prop] }
-                }
-                return item
+                }))
+                dispatch({ type: 'GET_DATA', payload: newArr })
             })
+            .catch((err) => console.log(err))
+            .finally(() => setIsLoading(false))
+    }, [])
 
-            return {
-                data: newArr,
-            }
-        })
-    }
-
-    searchHandler = (arr, term) => {
-        if (term.length === 0) {
-            return arr
-        }
-        return arr.filter((c) => c.name.toLowerCase().indexOf(term) > -1)
-    }
-
-    filterHandler = (arr, filter) => {
-        switch (filter) {
-            case 'popular':
-                return arr.filter((c) => c.like)
-            case 'moreviewers':
-                return arr.filter((c) => c.viewers > 800)
-            default:
-                return arr
-        }
-    }
-
-    updateTermHandler = (term) => this.setState({ term })
-
-    updateFilterHandler = (filter) => this.setState({ filter })
-
-    render() {
-        const { data, term, filter } = this.state
-        const allMoviesCount = data.length
-        const favouriteMoviesCount = data.filter((c) => c.favourite).length
-        const visibleData = this.filterHandler(
-            this.searchHandler(data, term),
-            filter
-        )
-        return (
-            <div className='app font-monospace'>
-                <div className='content'>
-                    <AppInfo
-                        allMoviesCount={allMoviesCount}
-                        favouriteMoviesCount={favouriteMoviesCount}
-                    />
-                    <div className='search-panel'>
-                        <SearchPanel
-                            updateTermHandler={this.updateTermHandler}
-                        />
-                        <AppFilter
-                            filter={filter}
-                            updateFilterHandler={this.updateFilterHandler}
-                        />
-                    </div>
-                    <MovieList
-                        data={visibleData}
-                        onToggleProp={this.onToggleProp}
-                        onDelete={this.onDelete}
-                    />
-                    <MoviesAddForm addForm={this.addForm} />
+    return (
+        <div className='app font-monospace'>
+            <div className='content'>
+                <AppInfo />
+                <div className='search-panel'>
+                    <SearchPanel />
+                    <AppFilter />
                 </div>
+                <div className='text-center mt-3 text-lg'>
+                    {isLoading && 'Loading...'}
+                </div>
+                <MovieList />
+                <MoviesAddForm />
             </div>
-        )
-    }
+        </div>
+    )
 }
 
 export default App
